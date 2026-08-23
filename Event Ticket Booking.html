@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventHub - Event Ticket Booking</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+:root {
+    --primary: #7c3aed;
+    --primary-dark: #6d28d9;
+    --background: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warning: #f59e0b;
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+}
+
+header {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar {
+    max-width: 1200px;
+    margin: auto;
+    padding: 17px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.search {
+    flex: 1;
+    max-width: 500px;
+}
+
+.search input {
+    width: 100%;
+    padding: 12px 18px;
+    border: 1px solid var(--border);
+    border-radius: 25px;
+    outline: none;
+}
+
+.search input:focus {
+    border-color: var(--primary);
+}
+
+.nav-button {
+    border: none;
+    background: #f3e8ff;
+    color: var(--primary);
+    padding: 11px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.hero {
+    background:
+        linear-gradient(
+            rgba(76,29,149,.8),
+            rgba(49,46,129,.85)
+        );
+    color: white;
+    padding: 65px 20px 90px;
+}
+
+.hero-content {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.hero h1 {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    max-width: 650px;
+    line-height: 1.7;
+    color: #ede9fe;
+}
+
+.hero-button {
+    margin-top: 25px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 8px;
+    background: white;
+    color: var(--primary);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.filters input,
+.filters select {
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 7px;
+    outline: none;
+}
+
+.events {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.event {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+    transition: .3s;
+}
+
+.event:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0,0,0,.08);
+}
+
+.event-image {
+    height: 190px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 70px;
+    background: linear-gradient(
+        135deg,
+        #ede9fe,
+        #ddd6fe
+    );
+}
+
+.event-content {
+    padding: 20px;
+}
+
+.category {
+    color: var(--primary);
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.event h3 {
+    margin: 8px 0 12px;
+    font-size: 19px;
+}
+
+.event-info {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.event-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+}
+
+.event-price {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.book-button {
+    border: none;
+    background: var(--primary);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.book-button:hover {
+    background: var(--primary-dark);
+}
+
+.no-events {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 60px;
+    color: var(--muted);
+}
+
+.section-title {
+    margin-top: 55px;
+    margin-bottom: 20px;
+    font-size: 27px;
+}
+
+.booking {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 20px;
+    margin-bottom: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.booking-left h3 {
+    margin-bottom: 8px;
+}
+
+.booking-left p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.booking-right {
+    text-align: right;
+}
+
+.booking-status {
+    color: var(--success);
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.cancel-button {
+    border: none;
+    background: #fee2e2;
+    color: var(--danger);
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.ticket-button {
+    border: none;
+    background: #ede9fe;
+    color: var(--primary);
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-right: 5px;
+}
+
+.empty {
+    background: white;
+    padding: 45px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    text-align: center;
+    color: var(--muted);
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 2000;
+    display: none;
+}
+
+.modal-overlay.active {
+    display: block;
+}
+
+.modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    width: 520px;
+    max-width: 92%;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 15px;
+    padding: 28px;
+    z-index: 3000;
+    display: none;
+}
+
+.modal.active {
+    display: block;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.close {
+    border: none;
+    background: #f1f5f9;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.ticket-options {
+    display: grid;
+    gap: 10px;
+}
+
+.ticket-option {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ticket-option.active {
+    border-color: var(--primary);
+    background: #faf5ff;
+}
+
+.ticket-option input {
+    accent-color: var(--primary);
+}
+
+.ticket-info strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.ticket-info span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.quantity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.quantity button {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: #ede9fe;
+    color: var(--primary);
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.quantity span {
+    min-width: 20px;
+    text-align: center;
+}
+
+.summary {
+    margin-top: 20px;
+    background: #f8fafc;
+    padding: 17px;
+    border-radius: 9px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.summary-row.total {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.form-group {
+    margin-top: 15px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+}
+
+.confirm-button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.ticket {
+    border: 2px dashed var(--primary);
+    border-radius: 12px;
+    padding: 25px;
+    background: #faf5ff;
+}
+
+.ticket-logo {
+    color: var(--primary);
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.ticket-details {
+    line-height: 2;
+    color: var(--muted);
+}
+
+.ticket-details strong {
+    color: var(--text);
+}
+
+.qr {
+    width: 110px;
+    height: 110px;
+    margin: 20px auto;
+    background:
+        repeating-linear-gradient(
+            45deg,
+            #111 0px,
+            #111 4px,
+            white 4px,
+            white 8px
+        );
+    border: 10px solid white;
+}
+
+footer {
+    text-align: center;
+    padding: 35px;
+    color: var(--muted);
+}
+
+@media(max-width:950px) {
+    .events {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width:650px) {
+
+    .navbar {
+        flex-wrap: wrap;
+    }
+
+    .search {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .events {
+        grid-template-columns: 1fr;
+    }
+
+    .booking {
+        flex-direction: column;
+    }
+
+    .booking-right {
+        text-align: left;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div class="navbar">
+
+<div class="logo">
+🎫 EventHub
+</div>
+
+<div class="search">
+
+<input
+type="text"
+id="search"
+placeholder="Search events..."
+>
+
+</div>
+
+<button
+class="nav-button"
+onclick="scrollToBookings()"
+>
+My Tickets
+</button>
+
+</div>
+
+</header>
+
+<section class="hero">
+
+<div class="hero-content">
+
+<h1>Discover Amazing Events</h1>
+
+<p>
+Find concerts, conferences, sports events, festivals
+and experiences happening near you.
+</p>
+
+<button
+class="hero-button"
+onclick="scrollToEvents()"
+>
+Explore Events →
+</button>
+
+</div>
+
+</section>
+
+<div class="container">
+
+<div class="filters">
+
+<select id="categoryFilter">
+
+<option value="all">
+All Categories
+</option>
+
+<option value="music">
+Music
+</option>
+
+<option value="sports">
+Sports
+</option>
+
+<option value="technology">
+Technology
+</option>
+
+<option value="business">
+Business
+</option>
+
+<option value="festival">
+Festival
+</option>
+
+</select>
+
+<input
+type="date"
+id="dateFilter"
+>
+
+<select id="priceFilter">
+
+<option value="all">
+Any Price
+</option>
+
+<option value="50">
+Under $50
+</option>
+
+<option value="100">
+Under $100
+</option>
+
+<option value="200">
+Under $200
+</option>
+
+</select>
+
+<select id="sortFilter">
+
+<option value="default">
+Sort By
+</option>
+
+<option value="low">
+Price: Low to High
+</option>
+
+<option value="high">
+Price: High to Low
+</option>
+
+<option value="date">
+Date
+</option>
+
+</select>
+
+</div>
+
+<h2>
+🔥 Upcoming Events
+</h2>
+
+<div
+class="events"
+id="events"
+></div>
+
+<h2
+class="section-title"
+id="bookingsSection"
+>
+🎟️ My Tickets
+</h2>
+
+<div id="bookings"></div>
+
+</div>
+
+<div
+class="modal-overlay"
+id="overlay"
+onclick="closeModal()"
+></div>
+
+<div
+class="modal"
+id="bookingModal"
+>
+
+<div class="modal-header">
+
+<h2>Book Your Tickets</h2>
+
+<button
+class="close"
+onclick="closeModal()"
+>
+×
+</button>
+
+</div>
+
+<div id="selectedEvent"></div>
+
+<h3 style="margin:20px 0 12px">
+Choose Ticket
+</h3>
+
+<div class="ticket-options">
+
+<div
+class="ticket-option"
+id="standardOption"
+>
+
+<div class="ticket-info">
+
+<strong>
+Standard Ticket
+</strong>
+
+<span>
+General admission
+</span>
+
+</div>
+
+<div class="quantity">
+
+<button onclick="changeQuantity('standard',-1)">
+−
+</button>
+
+<span id="standardQuantity">
+0
+</span>
+
+<button onclick="changeQuantity('standard',1)">
++
+</button>
+
+</div>
+
+</div>
+
+<div
+class="ticket-option"
+id="vipOption"
+>
+
+<div class="ticket-info">
+
+<strong>
+VIP Ticket
+</strong>
+
+<span>
+Premium seating
+</span>
+
+</div>
+
+<div class="quantity">
+
+<button onclick="changeQuantity('vip',-1)">
+−
+</button>
+
+<span id="vipQuantity">
+0
+</span>
+
+<button onclick="changeQuantity('vip',1)">
++
+</button>
+
+</div>
+
+</div>
+
+<div
+class="ticket-option"
+id="premiumOption"
+>
+
+<div class="ticket-info">
+
+<strong>
+Premium Ticket
+</strong>
+
+<span>
+Best experience
+</span>
+
+</div>
+
+<div class="quantity">
+
+<button onclick="changeQuantity('premium',-1)">
+−
+</button>
+
+<span id="premiumQuantity">
+0
+</span>
+
+<button onclick="changeQuantity('premium',1)">
++
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="form-group">
+
+<label>Full Name</label>
+
+<input
+type="text"
+id="customerName"
+placeholder="Enter your name"
+>
+
+</div>
+
+<div class="form-group">
+
+<label>Email Address</label>
+
+<input
+type="email"
+id="customerEmail"
+placeholder="you@example.com"
+>
+
+</div>
+
+<div class="summary">
+
+<div class="summary-row">
+
+<span>Standard Tickets</span>
+
+<span id="standardTotal">
+$0.00
+</span>
+
+</div>
+
+<div class="summary-row">
+
+<span>VIP Tickets</span>
+
+<span id="vipTotal">
+$0.00
+</span>
+
+</div>
+
+<div class="summary-row">
+
+<span>Premium Tickets</span>
+
+<span id="premiumTotal">
+$0.00
+</span>
+
+</div>
+
+<div class="summary-row total">
+
+<span>Total</span>
+
+<span id="grandTotal">
+$0.00
+</span>
+
+</div>
+
+</div>
+
+<button
+class="confirm-button"
+onclick="confirmBooking()"
+>
+Confirm Booking
+</button>
+
+</div>
+
+<div
+class="modal"
+id="ticketModal"
+>
+
+<div class="modal-header">
+
+<h2>🎟️ Digital Ticket</h2>
+
+<button
+class="close"
+onclick="closeTicket()"
+>
+×
+</button>
+
+</div>
+
+<div
+class="ticket"
+id="ticketContent"
+></div>
+
+</div>
+
+<footer>
+
+EventHub © 2026 — Discover. Book. Experience.
+
+</footer>
+
+<script>
+
+const events = [
+
+{
+id:1,
+title:"Nairobi Music Festival",
+category:"music",
+date:"2026-09-12",
+time:"6:00 PM",
+location:"Uhuru Gardens, Nairobi",
+price:35,
+vip:75,
+premium:120,
+icon:"🎵",
+description:"A spectacular night of live music featuring top African artists."
+},
+
+{
+id:2,
+title:"Kenya Tech Summit",
+category:"technology",
+date:"2026-09-20",
+time:"9:00 AM",
+location:"KICC, Nairobi",
+price:50,
+vip:100,
+premium:180,
+icon:"💻",
+description:"A technology conference bringing developers, startups and innovators together."
+},
+
+{
+id:3,
+title:"African Business Conference",
+category:"business",
+date:"2026-10-03",
+time:"10:00 AM",
+location:"Radisson Blu, Nairobi",
+price:65,
+vip:130,
+premium:200,
+icon:"💼",
+description:"Connect with entrepreneurs, investors and business leaders."
+},
+
+{
+id:4,
+title:"Kenya Premier League Final",
+category:"sports",
+date:"2026-09-27",
+time:"4:00 PM",
+location:"Nyayo Stadium, Nairobi",
+price:25,
+vip:60,
+premium:100,
+icon:"⚽",
+description:"Experience the excitement of the season finale live from the stadium."
+},
+
+{
+id:5,
+title:"Coastal Cultural Festival",
+category:"festival",
+date:"2026-10-10",
+time:"12:00 PM",
+location:"Mombasa Old Town",
+price:20,
+vip:50,
+premium:85,
+icon:"🎉",
+description:"Celebrate Kenyan culture, food, music and traditional performances."
+},
+
+{
+id:6,
+title:"Startup Innovation Expo",
+category:"technology",
+date:"2026-10-17",
+time:"9:30 AM",
+location:"Sarit Expo Centre, Nairobi",
+price:40,
+vip:90,
+premium:150,
+icon:"🚀",
+description:"Discover innovative startups and emerging technologies."
+},
+
+{
+id:7,
+title:"Live Comedy Night",
+category:"music",
+date:"2026-09-05",
+time:"8:00 PM",
+location:"Carnivore Grounds, Nairobi",
+price:30,
+vip:65,
+premium:100,
+icon:"😂",
+description:"A night of comedy featuring some of Kenya's best comedians."
+},
+
+{
+id:8,
+title:"International Marathon",
+category:"sports",
+date:"2026-11-01",
+time:"6:00 AM",
+location:"Nairobi City Centre",
+price:15,
+vip:40,
+premium:70,
+icon:"🏃",
+description:"Join thousands of runners for an unforgettable city marathon."
+}
+
+];
+
+let bookings =
+JSON.parse(
+localStorage.getItem("eventHubBookings")
+) || [];
+
+let selectedEvent = null;
+
+let quantities = {
+standard: 0,
+vip: 0,
+premium: 0
+};
+
+function renderEvents(data = events) {
+
+const container =
+document.getElementById("events");
+
+if(data.length === 0) {
+
+container.innerHTML = `
+
+<div class="no-events">
+
+<h2>No events found</h2>
+
+<p>
+Try changing your filters.
+</p>
+
+</div>
+
+`;
+
+return;
+
+}
+
+container.innerHTML =
+data.map(event => `
+
+<div class="event">
+
+<div class="event-image">
+${event.icon}
+</div>
+
+<div class="event-content">
+
+<div class="category">
+${event.category}
+</div>
+
+<h3>
+${event.title}
+</h3>
+
+<div class="event-info">
+
+📅 ${formatDate(event.date)}
+<br>
+
+🕐 ${event.time}
+<br>
+
+📍 ${event.location}
+
+</div>
+
+<div class="event-footer">
+
+<div class="event-price">
+From $${event.price}
+</div>
+
+<button
+class="book-button"
+onclick="openBooking(${event.id})"
+>
+Book Tickets
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+`).join("");
+
+}
+
+function formatDate(date) {
+
+return new Date(
+date + "T00:00:00"
+).toLocaleDateString(
+"en-US",
+{
+weekday:"short",
+year:"numeric",
+month:"short",
+day:"numeric"
+}
+);
+
+}
+
+function filterEvents() {
+
+const search =
+document
+.getElementById("search")
+.value
+.toLowerCase();
+
+const category =
+document
+.getElementById("categoryFilter")
+.value;
+
+const date =
+document
+.getElementById("dateFilter")
+.value;
+
+const price =
+document
+.getElementById("priceFilter")
+.value;
+
+const sort =
+document
+.getElementById("sortFilter")
+.value;
+
+let results =
+events.filter(event => {
+
+const matchesSearch =
+event.title
+.toLowerCase()
+.includes(search) ||
+event.location
+.toLowerCase()
+.includes(search);
+
+const matchesCategory =
+category === "all" ||
+event.category === category;
+
+const matchesDate =
+!date ||
+event.date === date;
+
+const matchesPrice =
+price === "all" ||
+event.price <= Number(price);
+
+return matchesSearch &&
+matchesCategory &&
+matchesDate &&
+matchesPrice;
+
+});
+
+if(sort === "low") {
+
+results.sort(
+(a,b)=>a.price-b.price
+);
+
+}
+
+if(sort === "high") {
+
+results.sort(
+(a,b)=>b.price-a.price
+);
+
+}
+
+if(sort === "date") {
+
+results.sort(
+(a,b)=>
+new Date(a.date) -
+new Date(b.date)
+);
+
+}
+
+renderEvents(results);
+
+}
+
+function openBooking(id) {
+
+selectedEvent =
+events.find(
+event => event.id === id
+);
+
+quantities = {
+standard: 1,
+vip: 0,
+premium: 0
+};
+
+document.getElementById(
+"selectedEvent"
+).innerHTML = `
+
+<div style="
+background:#faf5ff;
+padding:15px;
+border-radius:8px;
+">
+
+<strong>
+${selectedEvent.icon}
+${selectedEvent.title}
+</strong>
+
+<p style="
+color:#64748b;
+font-size:13px;
+margin-top:5px;
+">
+
+${formatDate(selectedEvent.date)}
+•
+${selectedEvent.time}
+
+<br>
+
+${selectedEvent.location}
+
+</p>
+
+</div>
+
+`;
+
+updateTicketDisplay();
+
+document
+.getElementById("overlay")
+.classList.add("active");
+
+document
+.getElementById("bookingModal")
+.classList.add("active");
+
+}
+
+function changeQuantity(type, amount) {
+
+quantities[type] += amount;
+
+if(quantities[type] < 0) {
+
+quantities[type] = 0;
+
+}
+
+updateTicketDisplay();
+
+}
+
+function updateTicketDisplay() {
+
+document.getElementById(
+"standardQuantity"
+).textContent =
+quantities.standard;
+
+document.getElementById(
+"vipQuantity"
+).textContent =
+quantities.vip;
+
+document.getElementById(
+"premiumQuantity"
+).textContent =
+quantities.premium;
+
+const standard =
+quantities.standard *
+selectedEvent.price;
+
+const vip =
+quantities.vip *
+selectedEvent.vip;
+
+const premium =
+quantities.premium *
+selectedEvent.premium;
+
+const total =
+standard +
+vip +
+premium;
+
+document.getElementById(
+"standardTotal"
+).textContent =
+"$" + standard.toFixed(2);
+
+document.getElementById(
+"vipTotal"
+).textContent =
+"$" + vip.toFixed(2);
+
+document.getElementById(
+"premiumTotal"
+).textContent =
+"$" + premium.toFixed(2);
+
+document.getElementById(
+"grandTotal"
+).textContent =
+"$" + total.toFixed(2);
+
+}
+
+function confirmBooking() {
+
+const name =
+document
+.getElementById("customerName")
+.value
+.trim();
+
+const email =
+document
+.getElementById("customerEmail")
+.value
+.trim();
+
+const totalTickets =
+quantities.standard +
+quantities.vip +
+quantities.premium;
+
+if(!name || !email) {
+
+alert(
+"Please enter your name and email."
+);
+
+return;
+
+}
+
+if(totalTickets === 0) {
+
+alert(
+"Please select at least one ticket."
+);
+
+return;
+
+}
+
+const total =
+quantities.standard *
+selectedEvent.price +
+
+quantities.vip *
+selectedEvent.vip +
+
+quantities.premium *
+selectedEvent.premium;
+
+const booking = {
+
+id:
+"EVT-" +
+Date.now(),
+
+eventId:
+selectedEvent.id,
+
+event:
+selectedEvent.title,
+
+date:
+selectedEvent.date,
+
+time:
+selectedEvent.time,
+
+location:
+selectedEvent.location,
+
+name:
+name,
+
+email:
+email,
+
+standard:
+quantities.standard,
+
+vip:
+quantities.vip,
+
+premium:
+quantities.premium,
+
+total:
+total,
+
+status:
+"Confirmed"
+
+};
+
+bookings.push(booking);
+
+localStorage.setItem(
+"eventHubBookings",
+JSON.stringify(bookings)
+);
+
+alert(
+"🎉 Booking confirmed successfully!"
+);
+
+closeModal();
+
+renderBookings();
+
+}
+
+function renderBookings() {
+
+const container =
+document.getElementById("bookings");
+
+if(bookings.length === 0) {
+
+container.innerHTML = `
+
+<div class="empty">
+
+<h3>
+No tickets yet
+</h3>
+
+<p>
+Your booked events will appear here.
+</p>
+
+</div>
+
+`;
+
+return;
+
+}
+
+container.innerHTML =
+bookings
+.slice()
+.reverse()
+.map(booking => `
+
+<div class="booking">
+
+<div class="booking-left">
+
+<h3>
+🎟️ ${booking.event}
+</h3>
+
+<p>
+📅 ${formatDate(booking.date)}
+•
+${booking.time}
+</p>
+
+<p>
+📍 ${booking.location}
+</p>
+
+<p>
+👤 ${booking.name}
+</p>
+
+<p>
+🎫
+${booking.standard} Standard
+•
+${booking.vip} VIP
+•
+${booking.premium} Premium
+</p>
+
+<p>
+💰
+<strong>
+$${booking.total.toFixed(2)}
+</strong>
+</p>
+
+</div>
+
+<div class="booking-right">
+
+<div class="booking-status">
+✓ ${booking.status}
+</div>
+
+<button
+class="ticket-button"
+onclick="showTicket('${booking.id}')"
+>
+View Ticket
+</button>
+
+<button
+class="cancel-button"
+onclick="cancelBooking('${booking.id}')"
+>
+Cancel
+</button>
+
+</div>
+
+</div>
+
+`).join("");
+
+}
+
+function showTicket(id) {
+
+const booking =
+bookings.find(
+item => item.id === id
+);
+
+if(!booking) return;
+
+document.getElementById(
+"ticketContent"
+).innerHTML = `
+
+<div class="ticket-logo">
+🎫 EventHub
+</div>
+
+<h2>
+${booking.event}
+</h2>
+
+<div class="ticket-details">
+
+<p>
+<strong>Booking ID:</strong>
+${booking.id}
+</p>
+
+<p>
+<strong>Date:</strong>
+${formatDate(booking.date)}
+</p>
+
+<p>
+<strong>Time:</strong>
+${booking.time}
+</p>
+
+<p>
+<strong>Location:</strong>
+${booking.location}
+</p>
+
+<p>
+<strong>Name:</strong>
+${booking.name}
+</p>
+
+<p>
+<strong>Standard:</strong>
+${booking.standard}
+</p>
+
+<p>
+<strong>VIP:</strong>
+${booking.vip}
+</p>
+
+<p>
+<strong>Premium:</strong>
+${booking.premium}
+</p>
+
+<p>
+<strong>Total:</strong>
+$${booking.total.toFixed(2)}
+</p>
+
+</div>
+
+<div class="qr"></div>
+
+<p style="
+text-align:center;
+font-size:12px;
+color:#64748b;
+">
+Present this ticket at the event entrance.
+</p>
+
+`;
+
+document
+.getElementById("overlay")
+.classList.add("active");
+
+document
+.getElementById("ticketModal")
+.classList.add("active");
+
+}
+
+function cancelBooking(id) {
+
+if(!confirm(
+"Are you sure you want to cancel this booking?"
+)) {
+
+return;
+
+}
+
+bookings =
+bookings.filter(
+booking => booking.id !== id
+);
+
+localStorage.setItem(
+"eventHubBookings",
+JSON.stringify(bookings)
+);
+
+renderBookings();
+
+}
+
+function closeModal() {
+
+document
+.getElementById("overlay")
+.classList.remove("active");
+
+document
+.getElementById("bookingModal")
+.classList.remove("active");
+
+}
+
+function closeTicket() {
+
+document
+.getElementById("overlay")
+.classList.remove("active");
+
+document
+.getElementById("ticketModal")
+.classList.remove("active");
+
+}
+
+function scrollToEvents() {
+
+document
+.getElementById("events")
+.scrollIntoView({
+behavior:"smooth"
+});
+
+}
+
+function scrollToBookings() {
+
+document
+.getElementById("bookingsSection")
+.scrollIntoView({
+behavior:"smooth"
+});
+
+}
+
+document
+.getElementById("search")
+.addEventListener(
+"input",
+filterEvents
+);
+
+document
+.getElementById("categoryFilter")
+.addEventListener(
+"change",
+filterEvents
+);
+
+document
+.getElementById("dateFilter")
+.addEventListener(
+"change",
+filterEvents
+);
+
+document
+.getElementById("priceFilter")
+.addEventListener(
+"change",
+filterEvents
+);
+
+document
+.getElementById("sortFilter")
+.addEventListener(
+"change",
+filterEvents
+);
+
+renderEvents();
+
+renderBookings();
+
+</script>
+
+</body>
+</html>
