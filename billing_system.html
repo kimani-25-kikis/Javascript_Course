@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WiFi Billing · System</title>
+  <!-- Font Awesome (neutral icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: #f4f7fc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .billing-card {
+      max-width: 1300px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 2rem;
+      box-shadow: 0 20px 40px -12px rgba(0, 20, 30, 0.25);
+      padding: 2rem 2rem 2.5rem;
+      transition: 0.2s;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem 1.5rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #e9edf4;
+      padding-bottom: 1.2rem;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .logo-icon {
+      background: #1e2b3c;
+      color: white;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .logo-text {
+      font-weight: 600;
+      font-size: 1.6rem;
+      letter-spacing: -0.3px;
+      color: #0b1a2a;
+    }
+
+    .logo-text span {
+      color: #2a6b8a;
+      font-weight: 300;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #f0f4fa;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: #1c2e44;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .btn i {
+      font-size: 1rem;
+      color: #2a5f7a;
+    }
+
+    .btn-primary {
+      background: #1e3b4f;
+      color: white;
+      box-shadow: 0 6px 12px -6px rgba(20, 60, 90, 0.25);
+    }
+
+    .btn-primary i {
+      color: #bfd9ec;
+    }
+
+    .btn-primary:hover {
+      background: #14303f;
+      transform: scale(0.97);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #d0dae8;
+    }
+
+    .btn-outline:hover {
+      background: #eef3f9;
+      border-color: #b0c2d6;
+    }
+
+    /* stats cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-item {
+      background: #f8faff;
+      border-radius: 1.2rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid #e6ecf5;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .stat-icon {
+      background: #dfe9f3;
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1e3b4f;
+      font-size: 1.3rem;
+    }
+
+    .stat-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #617b94;
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #0a1f2e;
+      line-height: 1.2;
+    }
+
+    /* table section */
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .section-title h2 {
+      font-weight: 600;
+      font-size: 1.5rem;
+      color: #112b3b;
+      letter-spacing: -0.3px;
+    }
+
+    .section-title .badge {
+      background: #e1e9f2;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #1d4057;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 1.2rem;
+      border: 1px solid #e9eff6;
+      background: #fbfdff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      min-width: 600px;
+    }
+
+    th {
+      text-align: left;
+      padding: 1rem 1.2rem;
+      background: #f2f6fd;
+      color: #1f4057;
+      font-weight: 600;
+      border-bottom: 1px solid #dce4ef;
+    }
+
+    td {
+      padding: 0.9rem 1.2rem;
+      border-bottom: 1px solid #eef2f8;
+      color: #1b2e40;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-badge {
+      background: #e2f0e6;
+      color: #136b3a;
+      font-weight: 500;
+      padding: 0.2rem 0.9rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      display: inline-block;
+    }
+
+    .status-badge.inactive {
+      background: #f0eef2;
+      color: #5d4e5e;
+    }
+
+    .status-badge.expiring {
+      background: #fff0db;
+      color: #a8651a;
+    }
+
+    .action-icons {
+      display: flex;
+      gap: 0.8rem;
+      color: #6d89a2;
+    }
+
+    .action-icons i {
+      cursor: pointer;
+      transition: 0.1s;
+      font-size: 1rem;
+    }
+
+    .action-icons i:hover {
+      color: #14303f;
+      transform: scale(1.1);
+    }
+
+    .footer-actions {
+      margin-top: 2rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-icon {
+      background: transparent;
+      border: 1px solid #d3ddee;
+      padding: 0.6rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 500;
+      color: #1f3c52;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+      cursor: pointer;
+    }
+
+    .btn-icon i {
+      color: #40708b;
+    }
+
+    .btn-icon:hover {
+      background: #edf3fa;
+      border-color: #a7bbd1;
+    }
+
+    /* small adjustments */
+    .text-muted {
+      color: #6c869e;
+      font-weight: 400;
+    }
+
+    @media (max-width: 600px) {
+      .billing-card { padding: 1.5rem; }
+      .logo-text { font-size: 1.3rem; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="billing-card">
+
+  <!-- header -->
+  <div class="header">
+    <div class="logo-area">
+      <div class="logo-icon"><i class="fas fa-wifi"></i></div>
+      <div class="logo-text">WiFi<span>Billing</span></div>
+    </div>
+    <div class="action-buttons">
+      <button class="btn btn-outline"><i class="fas fa-download"></i> Export</button>
+      <button class="btn btn-primary"><i class="fas fa-plus-circle"></i> New invoice</button>
+    </div>
+  </div>
+
+  <!-- stats -->
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-icon"><i class="fas fa-users"></i></div>
+      <div class="stat-content">
+        <span class="stat-label">Active clients</span>
+        <span class="stat-value" id="activeClients">48</span>
+      </div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+      <div class="stat-content">
+        <span class="stat-label">Today's revenue</span>
+        <span class="stat-value" id="todayRevenue">$184</span>
+      </div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon"><i class="fas fa-clock"></i></div>
+      <div class="stat-content">
+        <span class="stat-label">Pending renewals</span>
+        <span class="stat-value" id="pendingRenewals">7</span>
+      </div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon"><i class="fas fa-tag"></i></div>
+      <div class="stat-content">
+        <span class="stat-label">Avg. plan</span>
+        <span class="stat-value" id="avgPlan">$39</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- table title -->
+  <div class="section-title">
+    <h2><i class="fas fa-list-ul" style="margin-right: 10px; color: #26648b;"></i> Customer billing</h2>
+    <span class="badge"><i class="far fa-calendar-alt"></i> 8 active plans</span>
+  </div>
+
+  <!-- table -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Plan</th>
+          <th>Status</th>
+          <th>Billing</th>
+          <th style="text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="billingTableBody">
+        <!-- rows injected via JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- footer actions -->
+  <div class="footer-actions">
+    <button class="btn-icon" id="addSampleBtn"><i class="fas fa-user-plus"></i> Add sample client</button>
+    <button class="btn-icon" id="refreshStatsBtn"><i class="fas fa-sync-alt"></i> Refresh stats</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ----- data (avoid emojis, purple gradient, dashes) -----
+    let clients = [
+      { id: 1, name: 'Alicia Chen', plan: 'Premium 300', status: 'active', billing: '$45.00' },
+      { id: 2, name: 'Marcus Rivera', plan: 'Basic 100', status: 'active', billing: '$25.00' },
+      { id: 3, name: 'Nora Hassan', plan: 'Pro 500', status: 'expiring', billing: '$65.00' },
+      { id: 4, name: 'James Okonkwo', plan: 'Basic 100', status: 'inactive', billing: '$0.00' },
+      { id: 5, name: 'Elena Vogt', plan: 'Premium 300', status: 'active', billing: '$45.00' },
+      { id: 6, name: 'Carlos Mendez', plan: 'Pro 500', status: 'expiring', billing: '$65.00' },
+      { id: 7, name: 'Sophie Turner', plan: 'Business 1G', status: 'active', billing: '$89.00' },
+    ];
+
+    // helper: render table
+    function renderTable() {
+      const tbody = document.getElementById('billingTableBody');
+      if (!tbody) return;
+
+      let html = '';
+      clients.forEach(c => {
+        let statusClass = 'status-badge';
+        let statusText = c.status.charAt(0).toUpperCase() + c.status.slice(1);
+        if (c.status === 'inactive') statusClass += ' inactive';
+        else if (c.status === 'expiring') statusClass += ' expiring';
+
+        html += `<tr>
+          <td><strong>${c.name}</strong></td>
+          <td>${c.plan}</td>
+          <td><span class="${statusClass}">${statusText}</span></td>
+          <td>${c.billing}</td>
+          <td style="text-align: right;">
+            <div class="action-icons">
+              <i class="far fa-edit" title="Edit" data-id="${c.id}"></i>
+              <i class="far fa-trash-alt" title="Remove" data-id="${c.id}"></i>
+              <i class="far fa-file-invoice" title="Invoice" data-id="${c.id}"></i>
+            </div>
+          </td>
+        </tr>`;
+      });
+      tbody.innerHTML = html;
+
+      // attach event listeners to action icons (delegation)
+      tbody.querySelectorAll('.action-icons i').forEach(icon => {
+        icon.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const action = this.className;
+          const id = parseInt(this.dataset.id, 10);
+          if (action.includes('fa-trash-alt')) {
+            // remove client
+            clients = clients.filter(c => c.id !== id);
+            renderTable();
+            updateStats();
+          } else if (action.includes('fa-edit')) {
+            alert(`Edit client ID ${id} (simulated)\nName: ${clients.find(c => c.id === id)?.name}`);
+          } else if (action.includes('fa-file-invoice')) {
+            alert(`Generate invoice for client ID ${id}`);
+          }
+        });
+      });
+    }
+
+    // ----- stats update (dynamic) -----
+    function updateStats() {
+      const active = clients.filter(c => c.status === 'active').length;
+      const totalRevenue = clients.reduce((sum, c) => {
+        const val = parseFloat(c.billing.replace('$', '')) || 0;
+        return sum + val;
+      }, 0);
+      const pending = clients.filter(c => c.status === 'expiring').length;
+      // average plan (approx)
+      const avg = clients.length ? (totalRevenue / clients.length) : 0;
+
+      document.getElementById('activeClients').innerText = active;
+      document.getElementById('todayRevenue').innerText = `$${totalRevenue.toFixed(0)}`;
+      document.getElementById('pendingRenewals').innerText = pending;
+      document.getElementById('avgPlan').innerText = `$${Math.round(avg)}`;
+    }
+
+    // ----- add sample client (dynamic) -----
+    function addSampleClient() {
+      const newId = clients.length ? Math.max(...clients.map(c => c.id)) + 1 : 1;
+      const names = ['Taylor Reed', 'Jordan Lee', 'Avery Smith', 'Riley Kim', 'Morgan Frost'];
+      const plans = ['Basic 100', 'Premium 300', 'Pro 500', 'Business 1G', 'Light 50'];
+      const statuses = ['active', 'active', 'expiring', 'inactive'];
+      const randomName = names[Math.floor(Math.random() * names.length)];
+      const randomPlan = plans[Math.floor(Math.random() * plans.length)];
+      const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+      let price = '$25.00';
+      if (randomPlan === 'Premium 300') price = '$45.00';
+      else if (randomPlan === 'Pro 500') price = '$65.00';
+      else if (randomPlan === 'Business 1G') price = '$89.00';
+      else if (randomPlan === 'Light 50') price = '$15.00';
+
+      clients.push({
+        id: newId,
+        name: randomName,
+        plan: randomPlan,
+        status: randomStatus,
+        billing: price,
+      });
+      renderTable();
+      updateStats();
+    }
+
+    // ----- refresh stats (recalc) -----
+    function refreshStats() {
+      updateStats();
+      // subtle feedback
+      const btn = document.getElementById('refreshStatsBtn');
+      if (btn) {
+        btn.style.opacity = '0.6';
+        setTimeout(() => btn.style.opacity = '1', 200);
+      }
+    }
+
+    // ----- attach event listeners -----
+    document.addEventListener('DOMContentLoaded', function() {
+      renderTable();
+      updateStats();
+
+      // add sample client button
+      const addBtn = document.getElementById('addSampleBtn');
+      if (addBtn) {
+        addBtn.addEventListener('click', addSampleClient);
+      }
+
+      // refresh stats button
+      const refreshBtn = document.getElementById('refreshStatsBtn');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', refreshStats);
+      }
+
+      // (optional) new invoice button from header
+      const newInvoiceBtn = document.querySelector('.btn-primary');
+      if (newInvoiceBtn) {
+        newInvoiceBtn.addEventListener('click', function() {
+          alert('Create new invoice (simulated)');
+        });
+      }
+
+      // export button
+      const exportBtn = document.querySelector('.btn-outline');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', function() {
+          alert('Export billing data as CSV (simulated)');
+        });
+      }
+    });
+
+  })();
+</script>
+</body>
+</html>
